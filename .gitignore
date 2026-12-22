@@ -1,0 +1,14 @@
+# Personal data: never commit
+data/*
+!data/.gitkeep
+*.xlsx
+*.xls
+*.aspx
+*.csv
+backups/
+timetracker-backup-*.json
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/

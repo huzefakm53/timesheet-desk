@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Time Tracker 2025-2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f0f4f8;color:#1e293b;min-height:100vh}
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.hdr{background:#0f172a;color:#fff;padding:0 20px;height:56px;display:flex;align-items:center;gap:16px;flex-shrink:0}
+.hdr h1{font-size:18px;font-weight:800}
+.pill{background:#1e3a5f;color:#93c5fd;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.week-nav{display:flex;align-items:center;gap:6px;margin-left:auto}
+.week-nav button,.hbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#e2e8f0;padding:6px 14px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:600}
+.week-nav button:hover,.hbtn:hover{background:rgba(255,255,255,.2)}
+.wlabel{font-size:14px;font-weight:700;min-width:240px;text-align:center;color:#f1f5f9}
+.hdr-btns{display:flex;gap:8px;margin-left:12px}
+.body{display:flex;flex:1;overflow:hidden}
+.sidebar{width:275px;background:#fff;border-right:1px solid #e2e8f0;overflow:hidden;flex-shrink:0;display:flex;flex-direction:column}
+.sb-tabs{display:flex;border-bottom:2px solid #e2e8f0;flex-shrink:0}
+.sb-tab{flex:1;padding:10px 8px;text-align:center;font-size:12px;font-weight:700;cursor:pointer;color:#64748b;border-bottom:2px solid transparent;margin-bottom:-2px}
+.sb-tab.act{color:#2563eb;border-bottom-color:#2563eb}
+.sb-content{flex:1;overflow-y:auto}
+.rfs-card{padding:10px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;transition:background .12s}
+.rfs-card:hover{background:#f8fafc}
+.rfs-top{display:flex;justify-content:space-between;margin-bottom:2px}
+.rfs-id{font-size:12px;font-weight:800;color:#1d4ed8}
+.rfs-grp{font-size:10px;color:#94a3b8;font-weight:700;text-transform:uppercase}
+.rfs-desc{font-size:12px;color:#475569;line-height:1.35;margin:3px 0}
+.rfs-meta{display:flex;gap:6px;align-items:center;margin-top:5px}
+.bal{font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px}
+.bal-pos{background:#dcfce7;color:#15803d}
+.bal-warn{background:#fef9c3;color:#a16207}
+.bal-none{background:#f1f5f9;color:#94a3b8}
+.schip{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px}
+.s-done{background:#d1fae5;color:#059669}
+.s-act{background:#dbeafe;color:#1d4ed8}
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+#ts-view,#dash-view{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.dash-tbl th{background:#f8fafc;padding:8px 10px;font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+.dash-tbl td{padding:8px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.dash-tbl tr:hover td{background:#fafbfc}
+.dash-flt.act{background:#2563eb!important;color:#fff!important;border-color:#2563eb!important}
+.hbtn.act{background:rgba(255,255,255,.28)!important;font-weight:800}
+.stats{display:flex;gap:10px}
+.stat{background:#fff;border-radius:10px;padding:14px 16px;flex:1;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.stat-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#94a3b8;margin-bottom:4px}
+.stat-val{font-size:26px;font-weight:900;color:#1e293b;line-height:1}
+.stat-sub{font-size:11px;color:#64748b;margin-top:3px}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden}
+.card-hdr{padding:14px 18px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center}
+.card-title{font-size:16px;font-weight:800}
+.card-meta{font-size:12px;color:#64748b;margin-top:2px}
+.card-actions{display:flex;gap:8px;align-items:center}
+.mbadge{font-size:10px;font-weight:800;padding:3px 9px;border-radius:10px;text-transform:uppercase}
+.mb-curr{background:#dcfce7;color:#15803d}
+.mb-hist{background:#fef9c3;color:#a16207}
+table{width:100%;border-collapse:collapse}
+thead th{background:#f8fafc;padding:9px 6px;font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+th.l{text-align:left;padding-left:14px}
+tbody tr{border-bottom:1px solid #f1f5f9;transition:background .1s}
+tbody tr:hover{background:#fafbfc}
+.tot-row{background:#eff6ff!important;border-top:2px solid #bfdbfe!important}
+td{padding:7px 6px;font-size:13px;vertical-align:middle}
+td.l{padding-left:14px}
+td input{border:1px solid transparent;border-radius:5px;padding:4px 6px;font-size:13px;background:transparent;color:inherit;font-family:inherit}
+td input:focus{outline:none;border-color:#3b82f6;background:#eff6ff}
+td input.num{text-align:center;width:50px}
+td input.tin{width:65px;text-align:center}
+td input.tkt{width:115px}
+td input.dsc{width:100%;min-width:180px}
+.delbtn{opacity:0;background:#fee2e2;border:none;color:#dc2626;padding:3px 8px;border-radius:5px;cursor:pointer;font-size:12px;font-weight:700}
+tr:hover .delbtn{opacity:1}
+.add-bar{padding:12px 16px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.add-bar input,.add-bar select{padding:5px 9px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;font-family:inherit;background:#fff}
+.add-bar input:focus,.add-bar select:focus{outline:none;border-color:#3b82f6}
+.btn{padding:7px 14px;border:none;border-radius:7px;cursor:pointer;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:5px;line-height:1}
+.btn-p{background:#2563eb;color:#fff}
+.btn-p:hover{background:#1d4ed8}
+.btn-g{background:transparent;border:1px solid #d1d5db;color:#374151}
+.btn-g:hover{background:#f9fafb}
+.btn-sm{padding:5px 11px;font-size:12px}
+.hist-item{padding:9px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f8fafc;transition:background .1s}
+.hist-item:hover{background:#f8fafc}
+.hist-item.cur{background:#eff6ff}
+.hwk{font-size:12px;font-weight:700;color:#1e293b}
+.hhrs{font-size:11px;font-weight:700;color:#94a3b8}
+.hist-item.cur .hwk{color:#2563eb}
+.rfs-num{font-size:15px;font-weight:900;color:#1d4ed8;letter-spacing:-.3px}
+.rfs-full-id{font-size:10px;color:#b0b8c4;font-family:monospace;margin:1px 0 2px}
+.sb-sec-hdr{padding:5px 12px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#64748b;background:#f8fafc;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:1}
+#rfs-search:focus{outline:none;border-color:#3b82f6}
+@media print{.hdr,.sidebar,.add-bar,.hdr-btns,.delbtn,.card-actions,.stats{display:none!important}.main{padding:0}.card{box-shadow:none;border:1px solid #ccc}.body{height:auto;display:block}.app{height:auto}}
+#inc-view{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.inc-tbl th{background:#f8fafc;padding:8px 10px;font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+.inc-tbl td{padding:8px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle;font-size:13px}
+.inc-tbl tr:hover td{background:#fafbfc}
+#inc-autocomplete{position:absolute;background:#fff;border:1px solid #e2e8f0;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:200;max-height:240px;overflow-y:auto;display:none;min-width:340px}
+#inc-autocomplete .ac-item{padding:8px 12px;cursor:pointer;font-size:12px;border-bottom:1px solid #f1f5f9}
+#inc-autocomplete .ac-item:hover{background:#f0f7ff}
+#inc-autocomplete .ac-item .ac-num{font-weight:800;color:#1d4ed8;margin-right:6px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <h1>&#9200; Time Tracker</h1>
+    <span class="pill">2025 &ndash; 2026</span>
+    <div class="week-nav">
+      <button onclick="nav(-1)">&#9664; Prev</button>
+      <div class="wlabel" id="wlabel">&mdash;</div>
+      <button onclick="nav(1)">Next &#9654;</button>
+    </div>
+    <div class="hdr-btns">
+      <button class="hbtn act" id="v-ts" onclick="showView('ts')">&#128200; Timesheet</button>
+      <button class="hbtn" id="v-dash" onclick="showView('dash')">&#128196; RFS Dashboard</button>
+      <button class="hbtn" id="v-inc" onclick="showView('inc')">&#128203; Incidents</button>
+      <button class="hbtn" onclick="goToday()">Today</button>
+      <button class="hbtn" onclick="backupAll()">&#8595; Backup</button>
+      <input type="file" id="restore-input" accept=".json" style="display:none" onchange="restoreAll(this.files[0]);this.value=''">
+      <button class="hbtn" onclick="document.getElementById('restore-input').click()">&#8593; Restore</button>
+      <button class="hbtn" onclick="window.print()">&#128424; Print</button>
+      <button class="hbtn" onclick="exportCSV()">&#8595; CSV</button>
+    </div>
+  </div>
+  <div id="backup-banner" style="display:none;background:#fef3c7;border-bottom:1px solid #fcd34d;padding:6px 20px;font-size:12px;color:#92400e;font-weight:600;flex-shrink:0">
+    &#9888; Your timesheet edits are saved in this browser only &mdash; they will be lost if you clear browser data or switch browsers. Click <strong>Backup</strong> to save a file to your disk.
+  </div>
+  <div class="body">
+    <div class="sidebar">
+      <div class="sb-tabs">
+        <div class="sb-tab act" id="t-rfs" onclick="showTab('rfs')">RFS</div>
+        <div class="sb-tab" id="t-inc" onclick="showTab('inc')">INC</div>
+        <div class="sb-tab" id="t-hist" onclick="showTab('hist')">History</div>
+      </div>
+      <div id="sb-rfs-pane" style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden">
+        <div style="padding:7px 10px;border-bottom:1px solid #e2e8f0;flex-shrink:0">
+          <input id="rfs-search" oninput="renderSB()" placeholder="Search RFS…" style="width:100%;padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-family:inherit">
+        </div>
+        <div id="rfs-sel-prompt" style="display:none;padding:5px 12px;background:#dbeafe;color:#1e40af;font-size:11px;font-weight:700;text-align:center;flex-shrink:0;border-bottom:1px solid #bfdbfe">&#8595; Click an entry to fill the timesheet</div>
+        <div class="sb-content" id="sb-rfs"></div>
+      </div>
+      <div id="sb-inc-pane" style="display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden">
+        <div style="padding:7px 10px;border-bottom:1px solid #e2e8f0;flex-shrink:0">
+          <input id="inc-search-sb" oninput="renderSBInc()" placeholder="Search INC…" style="width:100%;padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-family:inherit">
+        </div>
+        <div style="padding:5px 12px;background:#dbeafe;color:#1e40af;font-size:11px;font-weight:700;text-align:center;flex-shrink:0;border-bottom:1px solid #bfdbfe">&#8595; Click to fill ticket field</div>
+        <div class="sb-content" id="sb-inc"></div>
+      </div>
+      <div class="sb-content" id="sb-hist" style="display:none"></div>
+    </div>
+    <div class="main">
+      <div id="ts-view" style="display:flex">
+        <div class="stats" id="stats"></div>
+        <div class="card">
+          <div class="card-hdr">
+            <div>
+              <div class="card-title" id="ts-title">Timesheet</div>
+              <div class="card-meta" id="ts-meta"></div>
+            </div>
+            <div class="card-actions">
+              <span class="mbadge mb-curr" id="mbadge">Current</span>
+              <button class="btn btn-p btn-sm" onclick="addBlankRow()">+ Add Row</button>
+            </div>
+          </div>
+          <table id="ts-table">
+            <thead>
+              <tr>
+                <th class="l" style="width:70px">Type</th>
+                <th class="l" style="width:125px">Ticket #</th>
+                <th class="l">Description</th>
+                <th style="width:54px" id="h0">Mon</th>
+                <th style="width:54px" id="h1">Tue</th>
+                <th style="width:54px" id="h2">Wed</th>
+                <th style="width:54px" id="h3">Thu</th>
+                <th style="width:54px" id="h4">Fri</th>
+                <th style="width:54px">Total</th>
+                <th style="width:38px"></th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <div class="add-bar">
+            <select id="nt" style="width:78px">
+              <option value="">Type</option>
+              <option value="RFS">RFS</option>
+              <option value="INC">INC</option>
+              <option value="CHG">CHG</option>
+              <option value="Leave">Leave</option>
+            </select>
+            <div style="position:relative;display:inline-block">
+            <input id="nk" placeholder="Ticket / RFS #" style="width:150px">
+            <div id="inc-autocomplete"></div>
+            </div>
+            <input id="nd" placeholder="Description" style="width:200px">
+            <input id="nm" type="number" placeholder="M" style="width:45px" min="0" max="24">
+            <input id="nt2" type="number" placeholder="T" style="width:45px" min="0" max="24">
+            <input id="nw" type="number" placeholder="W" style="width:45px" min="0" max="24">
+            <input id="nth" type="number" placeholder="Th" style="width:45px" min="0" max="24">
+            <input id="nf" type="number" placeholder="F" style="width:45px" min="0" max="24">
+            <button class="btn btn-p btn-sm" onclick="submitRow()">Add</button>
+            <button class="btn btn-g btn-sm" onclick="clearBar()">Clear</button>
+          </div>
+        </div>
+      </div>
+      <div id="inc-view" style="display:none">
+        <div class="stats" id="inc-stats" style="flex-shrink:0"></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex-shrink:0">
+          <input id="inc-search" oninput="renderINC()" placeholder="Search incidents…" style="padding:6px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;font-family:inherit;min-width:180px;background:#fff">
+          <button class="btn btn-g btn-sm inc-flt act" data-flt="" onclick="setIncFlt('')">All</button>
+          <button class="btn btn-g btn-sm inc-flt" data-flt="New" onclick="setIncFlt('New')">New</button>
+          <button class="btn btn-g btn-sm inc-flt" data-flt="In Progress" onclick="setIncFlt('In Progress')">In Progress</button>
+          <button class="btn btn-g btn-sm inc-flt" data-flt="On Hold" onclick="setIncFlt('On Hold')">On Hold</button>
+          <button class="btn btn-p btn-sm" onclick="document.getElementById('inc-file-input').click()" style="margin-left:auto">&#8679; Import INC</button>
+          <button class="btn btn-g btn-sm" onclick="document.getElementById('jira-file-input').click()">&#8679; Import Jira</button>
+          <span id="inc-last-import" style="font-size:11px;color:#94a3b8"></span>
+          <input type="file" id="inc-file-input" accept=".csv" style="display:none">
+          <input type="file" id="jira-file-input" accept=".csv" style="display:none">
+        </div>
+        <div class="card" style="overflow-y:auto;flex:1;min-height:0">
+          <table class="inc-tbl" style="width:100%;border-collapse:collapse">
+            <thead>
+              <tr>
+                <th style="text-align:left;padding-left:14px">INC#</th>
+                <th style="text-align:left">Short Description</th>
+                <th style="text-align:left">Assigned To</th>
+                <th style="text-align:left">Priority</th>
+                <th style="text-align:left">State</th>
+                <th style="text-align:left">Opened</th>
+                <th style="text-align:left">SLA Met</th>
+              </tr>
+            </thead>
+            <tbody id="inc-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="dash-view" style="display:none">
+        <div class="stats" id="dash-stats" style="flex-shrink:0"></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex-shrink:0">
+          <input id="dash-search" oninput="renderDash()" placeholder="Search RFS…" style="padding:6px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;font-family:inherit;min-width:180px;background:#fff">
+          <button class="btn btn-g btn-sm dash-flt act" data-flt="" onclick="setDashFlt('')">All</button>
+          <button class="btn btn-g btn-sm dash-flt" data-flt="active" onclick="setDashFlt('active')">Active</button>
+          <button class="btn btn-g btn-sm dash-flt" data-flt="completed" onclick="setDashFlt('completed')">Done</button>
+          <button class="btn btn-g btn-sm dash-flt" data-flt="pending" onclick="setDashFlt('pending')">Pending</button>
+          <button class="btn btn-p btn-sm" onclick="openRFSModal(null)" style="margin-left:auto">+ Add RFS</button>
+        </div>
+        <div class="card" style="overflow-y:auto;flex:1;min-height:0">
+          <table class="dash-tbl" style="width:100%;border-collapse:collapse;table-layout:auto">
+            <thead>
+              <tr>
+                <th style="text-align:left;padding-left:14px">RFS</th>
+                <th style="text-align:left">Group</th>
+                <th style="text-align:left">Description</th>
+                <th style="text-align:center">Status</th>
+                <th style="text-align:right">ON Budget</th>
+                <th style="text-align:right">Logged</th>
+                <th style="text-align:right">ON Rem.</th>
+                <th style="text-align:right">OFF Budget</th>
+                <th style="text-align:right">OFF Rem.</th>
+                <th style="width:100px"></th>
+              </tr>
+            </thead>
+            <tbody id="dash-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="rfs-detail-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:201;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:12px;padding:24px;width:800px;max-width:96vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#64748b">RFS Hours Report</span>
+      <button onclick="document.getElementById('rfs-detail-modal').style.display='none'" style="background:none;border:none;font-size:22px;cursor:pointer;color:#94a3b8;line-height:1">&times;</button>
+    </div>
+    <div id="rfs-detail-body"></div>
+  </div>
+</div>
+<div id="rfs-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:12px;padding:24px;width:520px;max-width:95vw;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h3 style="font-size:16px;font-weight:800" id="m-title">Edit RFS</h3>
+      <button onclick="closeRFSModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#94a3b8;line-height:1">&times;</button>
+    </div>
+    <div style="display:grid;gap:10px">
+      <div>
+        <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px">RFS ID *</label>
+        <input id="m-rfs" style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;font-family:inherit" placeholder="RfS000000023101">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px">Group</label>
+          <input id="m-grp" style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;font-family:inherit" placeholder="CPI / WAM / SCM">
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px">Status</label>
+          <select id="m-status" style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;font-family:inherit;background:#fff">
+            <option value="">Active</option>
+            <option value="PENDING">PENDING</option>
+            <option value="COMPLETED">COMPLETED</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px">Description</label>
+        <textarea id="m-desc" rows="2" style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;font-family:inherit;resize:vertical" placeholder="Brief description of the RFS…"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px">Total ON</label>
+          <input id="m-ton" type="number" min="0" style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;font-family:inherit" placeholder="0">
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px">Bal. ON</label>
+          <input id="m-bon" type="number" min="0" style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;font-family:inherit" placeholder="0">
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px">Total OFF</label>
+          <input id="m-toff" type="number" min="0" style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;font-family:inherit" placeholder="0">
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px">Bal. OFF</label>
+          <input id="m-boff" type="number" min="0" style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;font-family:inherit" placeholder="0">
+        </div>
+      </div>
+      <div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#475569;cursor:pointer">
+          <input type="checkbox" id="m-bucket"> Bucket entry (general work category, no specific hours)
+        </label>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid #f1f5f9">
+      <button class="btn btn-g" onclick="closeRFSModal()">Cancel</button>
+      <button class="btn btn-p" onclick="saveRFSModal()">Save RFS</button>
+    </div>
+  </div>
+</div>
+<script src="samples/timedata.sample.js"></script>
+<script src="data/timedata.js"></script>
+<script src="data/config.js"></script>
+<script src="timetracker.js"></script>
+</body>
+</html>
